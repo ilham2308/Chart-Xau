@@ -25,8 +25,9 @@ function goPower(){hideAll();E('bp').className='btn pwr';E('pw').style.display='
 function loadN(imp){E('fh').className=imp==='1'?'fbtn r':'fbtn';E('fa').className=imp!=='1'?'fbtn a':'fbtn';if(cF===imp)return;cF=imp;addW('nbox','embed-widget-events.js',{colorTheme:'light',isTransparent:false,width:'100%',height:'100%',locale:'id',importanceFilter:imp,countryFilter:'us,eu,gb,jp,au,ca,ch,nz'});}
 function goNews(){hideAll();E('bn').className='btn nws';E('nw').style.display='flex';E('tgl').innerText='📅 '+new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});if(!cF)loadN('1');}
 tick();setInterval(tick,1000);
-var s1=D.createElement('script');s1.src=H+'https://unpkg.com;
+var s1=D.createElement('script');s1.src=H+'unpkg'+'.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js';D.body.appendChild(s1);
 var s2=D.createElement('script');s2.src=H+'s3.'+TV+'/tv.js';s2.onload=function(){goChart('5');};D.body.appendChild(s2);
 </script>
 </body>
 </html>
+
