@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>XAU/USD Live Scalping (M5 & M15)</title>
+  <title>XAU/USD Live Scalping & News</title>
   <style>
     * {
       margin: 0;
@@ -26,82 +26,91 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 10px;
+      padding: 0 8px;
       flex-shrink: 0;
+      gap: 4px;
     }
     .pair-title {
       color: #d97706;
       font-weight: 700;
-      font-size: 13px;
-      letter-spacing: 0.4px;
+      font-size: 12px;
+      white-space: nowrap;
     }
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
     }
-    .tf-btn {
+    .tab-btn {
       background-color: #ffffff;
       color: #131722;
       border: 1px solid #d1d4dc;
-      padding: 6px 12px;
+      padding: 5px 10px;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .tf-btn.active {
+    .tab-btn.active {
       background-color: #2962ff;
       color: #ffffff;
       border-color: #2962ff;
     }
-    .news-btn {
-      background-color: #fef2f2;
-      color: #dc2626;
-      border: 1px solid #fecaca;
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
+    .tab-btn.news-active {
+      background-color: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
     }
-    .chart-area {
+    .main-area {
       flex: 1;
       width: 100%;
       height: calc(100vh - 46px);
+      position: relative;
     }
-    #tradingview_xau {
+    #tradingview_xau, #news_box {
       width: 100%;
       height: 100%;
+    }
+    #news_box {
+      display: none;
     }
   </style>
 </head>
 <body>
 
   <div class="top-bar">
-    <div class="pair-title">XAU/USD LIVE</div>
+    <div class="pair-title">XAU/USD</div>
     <div class="nav-actions">
-      <button id="btn-5" class="tf-btn active" onclick="loadChart('5')">M5</button>
-      <button id="btn-15" class="tf-btn" onclick="loadChart('15')">M15</button>
-      <a id="ff-link" href="#" target="_blank" rel="noopener noreferrer" class="news-btn">📅 News FF</a>
+      <button id="btn-5" class="tab-btn active" onclick="showChart('5')">M5</button>
+      <button id="btn-15" class="tab-btn" onclick="showChart('15')">M15</button>
+      <button id="btn-news" class="tab-btn" onclick="showNews()">News</button>
     </div>
   </div>
 
-  <div class="chart-area">
+  <div class="main-area">
     <div id="tradingview_xau"></div>
+    <div id="news_box"></div>
   </div>
 
   <script>
-    document.getElementById('ff-link').href = 'https://' + 'www.' + 'forexfactory' + '.com/calendar';
+    var newsLoaded = false;
 
-    function loadChart(tf) {
+    function resetButtons() {
       document.getElementById('btn-5').classList.remove('active');
       document.getElementById('btn-15').classList.remove('active');
+      document.getElementById('btn-news').classList.remove('news-active');
+    }
+
+    function showChart(tf) {
+      resetButtons();
       document.getElementById('btn-' + tf).classList.add('active');
 
-      document.getElementById('tradingview_xau').innerHTML = '';
+      document.getElementById('news_box').style.display = 'none';
+      var chartEl = document.getElementById('tradingview_xau');
+      chartEl.style.display = 'block';
+      chartEl.innerHTML = '';
 
       new TradingView.widget({
         "autosize": true,
@@ -121,11 +130,49 @@
       });
     }
 
+    function showNews() {
+      resetButtons();
+      document.getElementById('btn-news').classList.add('news-active');
+
+      document.getElementById('tradingview_xau').style.display = 'none';
+      var newsEl = document.getElementById('news_box');
+      newsEl.style.display = 'block';
+
+      if (!newsLoaded) {
+        newsLoaded = true;
+        var container = document.createElement('div');
+        container.className = 'tradingview-widget-container';
+        container.style.width = '100%';
+        container.style.height = '100%';
+
+        var widgetDiv = document.createElement('div');
+        widgetDiv.className = 'tradingview-widget-container__widget';
+        container.appendChild(widgetDiv);
+
+        var script = document.createElement('script');
+        script.type = 'text/javascript';
+        script.async = true;
+        script.src = 'https://' + 's3.' + 'tradingview' + '.com/external-embedding/embed-widget-events.js';
+        script.innerHTML = JSON.stringify({
+          "colorTheme": "light",
+          "isTransparent": false,
+          "width": "100%",
+          "height": "100%",
+          "locale": "id",
+          "importanceFilter": "0,1",
+          "countryFilter": "us"
+        });
+
+        container.appendChild(script);
+        newsEl.appendChild(container);
+      }
+    }
+
     var s = document.createElement('script');
     s.type = 'text/javascript';
     s.src = 'https://' + 's3.' + 'tradingview' + '.com/' + 'tv.js';
     s.onload = function() {
-      loadChart('5');
+      showChart('5');
     };
     document.body.appendChild(s);
   </script>
