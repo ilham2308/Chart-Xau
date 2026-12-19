@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
-<title>XAU/USD Scalping & Auto BOS</title>
+<title>XAU/USD Scalping & Kalkulator Lot</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column}
@@ -17,19 +17,29 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
 .nav{display:flex;gap:3px;flex-shrink:0}
 .btn{background:#fff;color:#131722;border:1px solid #d1d4dc;padding:5px 6px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer}
 .btn.on{background:#2962ff;color:#fff;border-color:#2962ff}
-.btn.bos{background:#0284c7;color:#fff;border-color:#0284c7}
+.btn.lot{background:#d97706;color:#fff;border-color:#d97706}
 .btn.pwr{background:#059669;color:#fff;border-color:#059669}
 .btn.nws{background:#dc2626;color:#fff;border-color:#dc2626}
 .main{flex:1;width:100%;height:calc(100vh - 46px);display:flex;flex-direction:column}
-#tv,#bw,#pw,#nw{width:100%;height:100%}
-#bw,#pw,#nw{display:none;flex-direction:column}
+#tv,#lw,#pw,#nw{width:100%;height:100%}
+#lw,#pw,#nw{display:none;flex-direction:column}
 .sub{padding:5px 8px;font-size:11px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
-.sub.b{background:#e0f2fe;color:#0369a1;border-bottom:1px solid #bae6fd}
+.sub.l{background:#fef3c7;color:#92400e;border-bottom:1px solid #fde68a}
 .sub.p{background:#ecfdf5;color:#065f46;border-bottom:1px solid #a7f3d0}
 .sub.n{background:#fef2f2;color:#991b1b;border-bottom:1px solid #fecaca}
 .fbtn{padding:3px 7px;border-radius:4px;font-size:10px;font-weight:700;border:1px solid #d1d5db;background:#fff;color:#374151}
-.fbtn.g{background:#059669;color:#fff}.fbtn.r{background:#dc2626;color:#fff}.fbtn.a{background:#374151;color:#fff}.fbtn.c{background:#0284c7;color:#fff}
-#bbox,#pbox,#nbox{flex:1;width:100%}
+.fbtn.g{background:#059669;color:#fff}.fbtn.r{background:#dc2626;color:#fff}.fbtn.a{background:#374151;color:#fff}
+#pbox,#nbox{flex:1;width:100%}
+.calc{padding:14px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;background:#f8fafc;flex:1}
+.card{background:#fff;padding:12px;border-radius:10px;border:1px solid #e2e8f0;display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:11px;font-weight:700;color:#475569}
+.inp{width:100%;padding:9px 10px;border:1.5px solid #cbd5e1;border-radius:7px;font-size:15px;font-weight:700;color:#0f172a}
+.qrow{display:flex;gap:5px;flex-wrap:wrap}
+.qbtn{background:#f1f5f9;border:1px solid #cbd5e1;padding:4px 8px;border-radius:5px;font-size:10.5px;font-weight:700;color:#334155}
+.res{background:#0f172a;color:#fff;padding:14px;border-radius:10px;text-align:center}
+.res-title{font-size:11px;color:#94a3b8;font-weight:700}
+.res-val{font-size:28px;font-weight:800;color:#fbbf24;margin:4px 0}
+.res-sub{font-size:11.5px;color:#cbd5e1}
 </style>
 </head>
 <body>
@@ -41,16 +51,37 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
   <div class="nav">
     <button id="b5" class="btn on" onclick="goChart('5')">M5</button>
     <button id="b15" class="btn" onclick="goChart('15')">M15</button>
-    <button id="bb" class="btn" onclick="goBOS()">BOS</button>
+    <button id="bl" class="btn" onclick="goLot()">Lot</button>
     <button id="bp" class="btn" onclick="goPower()">Power</button>
     <button id="bn" class="btn" onclick="goNews()">News</button>
   </div>
 </div>
 <div class="main">
   <div id="tv"></div>
-  <div id="bw">
-    <div class="sub b"><span id="bs">Memindai BOS...</span><div><button id="bm5" class="fbtn c" onclick="scanBOS(5)">M5</button> <button id="bm15" class="fbtn" onclick="scanBOS(15)">M15</button></div></div>
-    <div id="bbox"></div>
+  <div id="lw">
+    <div class="sub l"><span>🧮 Kalkulator Lot XAU/USD</span><span>1 Lot = $10/pip</span></div>
+    <div class="calc">
+      <div class="card">
+        <span class="lbl">Modal Akun ($ USD)</span>
+        <input id="bal" class="inp" type="number" value="5000" oninput="hitungLot()"/>
+        <div class="qrow"><button class="qbtn" onclick="setVal('bal',100)">$100</button><button class="qbtn" onclick="setVal('bal',500)">$500</button><button class="qbtn" onclick="setVal('bal',5000)">$5.000</button><button class="qbtn" onclick="setVal('bal',10000)">$10.000</button></div>
+      </div>
+      <div class="card">
+        <span class="lbl">Risiko per Transaksi (%)</span>
+        <input id="rsk" class="inp" type="number" step="0.1" value="1" oninput="hitungLot()"/>
+        <div class="qrow"><button class="qbtn" onclick="setVal('rsk',0.5)">0.5% (Prop Aman)</button><button class="qbtn" onclick="setVal('rsk',1)">1% (Standar)</button><button class="qbtn" onclick="setVal('rsk',2)">2% (Agresif)</button></div>
+      </div>
+      <div class="card">
+        <span class="lbl">Jarak Stop Loss (Pips) — <small>20 pips = $2.00 harga emas</small></span>
+        <input id="slp" class="inp" type="number" value="25" oninput="hitungLot()"/>
+        <div class="qrow"><button class="qbtn" onclick="setVal('slp',15)">15 Pips</button><button class="qbtn" onclick="setVal('slp',25)">25 Pips</button><button class="qbtn" onclick="setVal('slp',35)">35 Pips</button><button class="qbtn" onclick="setVal('slp',50)">50 Pips</button></div>
+      </div>
+      <div class="res">
+        <div class="res-title">UKURAN LOT MAKSIMAL</div>
+        <div id="lot-out" class="res-val">0.20 Lot</div>
+        <div id="loss-out" class="res-sub">Batas Rugi Maksimal: $50.00 | Target TP (1:2): +$100.00</div>
+      </div>
+    </div>
   </div>
   <div id="pw">
     <div class="sub p"><span>⚖️ Buyer vs Seller</span><div><button id="p5" class="fbtn g" onclick="loadP('5m')">M5</button> <button id="p15" class="fbtn" onclick="loadP('15m')">M15</button></div></div>
@@ -64,55 +95,69 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
 <script>
 var cF='',cP='',D=document,H='https://',TV='tradingview.com';
 function E(i){return D.getElementById(i);}
-function tick(){var d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));var h=d.getHours(),m=d.getMinutes(),s=d.getSeconds(),w=d.getDay();E('c').innerText=(h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s;var b=E('s');b.className='ses';if((w===6&&h>=4)||w===0||(w===1&&h<5)){b.innerText='⏸️ Tutup';b.classList.add('off');return;}if(h>=19&&h<23){b.innerText='🔥 London+NY';b.classList.add('hot');}else if(h>=14&&h<19){b.innerText='🟢 London';}else if(h>=23||h<4){b.innerText='🔵 NY';}else if(h>=6&&h<14){b.innerText='🟡 Asia';}else{b.innerText='⚪ Spread';b.classList.add('off');}}
-function hideAll(){['b5','b15','bb','bp','bn'].forEach(function(i){E(i).className='btn';});['tv','bw','pw','nw'].forEach(function(i){E(i).style.display='none';});}
-function goChart(tf){hideAll();E('b'+tf).className='btn on';var el=E('tv');el.style.display='block';el.innerHTML='';var cfg={autosize:true,symbol:'OANDA:XAUUSD',interval:tf,timezone:'Asia/Jakarta',theme:'light',style:'1',locale:'id',toolbar_bg:'#f1f3f6',enable_publishing:false,hide_top_toolbar:false,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,container_id:'tv'};if(tf==='5'){cfg.studies=['BB@tv-basicstudies'];cfg.studies_overrides={'bollinger bands.length':20,'bollinger bands.stddev':2.5,'bollinger bands.median.color':'#f59e0b','bollinger bands.upper.color':'#2962ff','bollinger bands.lower.color':'#2962ff'};}new TradingView.widget(cfg);}
-function goBOS(){hideAll();E('bb').className='btn bos';E('bw').style.display='flex';scanBOS(5);}
-function scanBOS(tf){
-  E('bm5').className=tf===5?'fbtn c':'fbtn';E('bm15').className=tf===15?'fbtn c':'fbtn';
-  var box=E('bbox');E('bs').innerText='Memindai BOS M'+tf+'...';
-  fetch(H+'api.'+'kraken'+'.com/0/public/OHLC?pair=PAXGUSD&interval='+tf).then(function(r){return r.json();}).then(function(res){
-    var kKey=Object.keys(res.result)[0];var d=res.result[kKey].slice(-100);box.innerHTML='';
-    var bars=d.map(function(k){return{time:k[0]+25200,open:+k[1],high:+k[2],low:+k[3],close:+k[4]};});
-    var ch=LightweightCharts.createChart(box,{width:box.offsetWidth,height:box.offsetHeight,layout:{background:{color:'#fff'},textColor:'#131722'},grid:{vertLines:{color:'#f0f3fa'},horzLines:{color:'#f0f3fa'}},rightPriceScale:{borderColor:'#d1d4dc'},timeScale:{borderColor:'#d1d4dc',timeVisible:true,secondsVisible:false}});
-    var cs=ch.addCandlestickSeries({upColor:'#089981',downColor:'#f23645',borderVisible:false,wickUpColor:'#089981',wickDownColor:'#f23645'});cs.setData(bars);
-    var pH=[],pL=[];
-    for(var i=4;i<bars.length-4;i++){
-      var isH=true,isL=true;
-      for(var j=1;j<=4;j++){if(bars[i].high<=bars[i-j].high||bars[i].high<bars[i+j].high)isH=false;if(bars[i].low>=bars[i-j].low||bars[i].low>bars[i+j].low)isL=false;}
-      if(isH)pH.push(i);if(isL)pL.push(i);
-    }
-    var marks=[],lastDir='Netral';
-    pH.forEach(function(hi){
-      for(var k=hi+1;k<bars.length;k++){
-        if(bars[k].close>bars[hi].high){
-          ch.addLineSeries({color:'#059669',lineWidth:2,lineStyle:2,priceLineVisible:false,lastValueVisible:false}).setData([{time:bars[hi].time,value:bars[hi].high},{time:bars[k].time,value:bars[hi].high}]);
-          marks.push({time:bars[k].time,position:'aboveBar',color:'#059669',shape:'arrowUp',text:'BOS ↑'});
-          lastDir='🟢 BOS Bullish (Naik)';break;
-        }
-      }
-    });
-    pL.forEach(function(li){
-      for(var k=li+1;k<bars.length;k++){
-        if(bars[k].close<bars[li].low){
-          ch.addLineSeries({color:'#dc2626',lineWidth:2,lineStyle:2,priceLineVisible:false,lastValueVisible:false}).setData([{time:bars[li].time,value:bars[li].low},{time:bars[k].time,value:bars[li].low}]);
-          marks.push({time:bars[k].time,position:'belowBar',color:'#dc2626',shape:'arrowDown',text:'BOS ↓'});
-          lastDir='🔴 BOS Bearish (Turun)';break;
-        }
-      }
-    });
-    marks.sort(function(a,b){return a.time-b.time;});cs.setMarkers(marks);
-    E('bs').innerText='Struktur M'+tf+': '+lastDir;ch.timeScale().fitContent();
-  }).catch(function(e){E('bs').innerText='❌ Error: '+e.message;});
+function setVal(id,v){E(id).value=v;hitungLot();}
+function hitungLot(){
+  var bal=parseFloat(E('bal').value)||0;
+  var rsk=parseFloat(E('rsk').value)||0;
+  var slp=parseFloat(E('slp').value)||0;
+  if(bal<=0||rsk<=0||slp<=0){E('lot-out').innerText='0.00 Lot';E('loss-out').innerText='Masukkan angka valid';return;}
+  var maxLoss=bal*(rsk/100);
+  var lot=maxLoss/(slp*10);
+  var lotFix=Math.floor(lot*100)/100;
+  if(lotFix<0.01)lotFix=0.01;
+  E('lot-out').innerText=lotFix.toFixed(2)+' Lot';
+  E('loss-out').innerText='Batas Rugi: -$'+maxLoss.toFixed(2)+' | Target TP 1:2: +$'+(maxLoss*2).toFixed(2);
 }
-function addW(box,file,cfg){var el=E(box);el.innerHTML='';var c=D.createElement('div');c.className='tradingview-widget-container';c.style.cssText='width:100%;height:100%';var w=D.createElement('div');w.className='tradingview-widget-container__widget';c.appendChild(w);var sc=D.createElement('sc'+'ript');sc.type='text/javascript';sc.async=true;sc.src=H+'s3.'+TV+'/external-embedding/'+file;sc.innerHTML=JSON.stringify(cfg);c.appendChild(sc);el.appendChild(c);}
-function loadP(tf){E('p5').className=tf==='5m'?'fbtn g':'fbtn';E('p15').className=tf==='15m'?'fbtn g':'fbtn';if(cP===tf)return;cP=tf;addW('pbox','embed-widget-technical-analysis.js',{interval:tf,width:'100%',height:'100%',isTransparent:false,symbol:'OANDA:XAUUSD',showIntervalTabs:true,displayMode:'single',locale:'id',colorTheme:'light'});}
+function tick(){
+  var d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
+  var h=d.getHours(),m=d.getMinutes(),s=d.getSeconds(),w=d.getDay();
+  E('c').innerText=(h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  var b=E('s');b.className='ses';
+  if((w===6&&h>=4)||w===0||(w===1&&h<5)){b.innerText='⏸️ Market Tutup';b.classList.add('off');return;}
+  if(h>=19&&h<23){b.innerText='🔥 London+NY';b.classList.add('hot');}
+  else if(h>=14&&h<19){b.innerText='🟢 Sesi London';}
+  else if(h>=23||h<4){b.innerText='🔵 Sesi NY';}
+  else if(h>=6&&h<14){b.innerText='🟡 Sesi Asia';}
+  else{b.innerText='⚪ Spread Lebar';b.classList.add('off');}
+}
+function hideAll(){
+  ['b5','b15','bl','bp','bn'].forEach(function(i){E(i).className='btn';});
+  ['tv','lw','pw','nw'].forEach(function(i){E(i).style.display='none';});
+}
+function goChart(tf){
+  hideAll();E('b'+tf).className='btn on';
+  var el=E('tv');el.style.display='block';el.innerHTML='';
+  var cfg={autosize:true,symbol:'OANDA:XAUUSD',interval:tf,timezone:'Asia/Jakarta',theme:'light',style:'1',locale:'id',toolbar_bg:'#f1f3f6',enable_publishing:false,hide_top_toolbar:false,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,container_id:'tv'};
+  if(tf==='5'){cfg.studies=['BB@tv-basicstudies'];cfg.studies_overrides={'bollinger bands.length':20,'bollinger bands.stddev':2.5,'bollinger bands.median.color':'#f59e0b','bollinger bands.upper.color':'#2962ff','bollinger bands.lower.color':'#2962ff'};}
+  new TradingView.widget(cfg);
+}
+function goLot(){hideAll();E('bl').className='btn lot';E('lw').style.display='flex';hitungLot();}
+function addW(box,file,cfg){
+  var el=E(box);el.innerHTML='';
+  var c=D.createElement('div');c.className='tradingview-widget-container';c.style.cssText='width:100%;height:100%';
+  var w=D.createElement('div');w.className='tradingview-widget-container__widget';c.appendChild(w);
+  var sc=D.createElement('sc'+'ript');sc.type='text/javascript';sc.async=true;
+  sc.src=H+'s3.'+TV+'/external-embedding/'+file;
+  sc.innerHTML=JSON.stringify(cfg);c.appendChild(sc);el.appendChild(c);
+}
+function loadP(tf){
+  E('p5').className=tf==='5m'?'fbtn g':'fbtn';E('p15').className=tf==='15m'?'fbtn g':'fbtn';
+  if(cP===tf)return;cP=tf;
+  addW('pbox','embed-widget-technical-analysis.js',{interval:tf,width:'100%',height:'100%',isTransparent:false,symbol:'OANDA:XAUUSD',showIntervalTabs:true,displayMode:'single',locale:'id',colorTheme:'light'});
+}
 function goPower(){hideAll();E('bp').className='btn pwr';E('pw').style.display='flex';if(!cP)loadP('5m');}
-function loadN(imp){E('fh').className=imp==='1'?'fbtn r':'fbtn';E('fa').className=imp!=='1'?'fbtn a':'fbtn';if(cF===imp)return;cF=imp;addW('nbox','embed-widget-events.js',{colorTheme:'light',isTransparent:false,width:'100%',height:'100%',locale:'id',importanceFilter:imp,countryFilter:'us,eu,gb,jp,au,ca,ch,nz'});}
-function goNews(){hideAll();E('bn').className='btn nws';E('nw').style.display='flex';E('tgl').innerText='📅 '+new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});if(!cF)loadN('1');}
+function loadN(imp){
+  E('fh').className=imp==='1'?'fbtn r':'fbtn';E('fa').className=imp!=='1'?'fbtn a':'fbtn';
+  if(cF===imp)return;cF=imp;
+  addW('nbox','embed-widget-events.js',{colorTheme:'light',isTransparent:false,width:'100%',height:'100%',locale:'id',importanceFilter:imp,countryFilter:'us,eu,gb,jp,au,ca,ch,nz'});
+}
+function goNews(){
+  hideAll();E('bn').className='btn nws';E('nw').style.display='flex';
+  E('tgl').innerText='📅 '+new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});
+  if(!cF)loadN('1');
+}
 tick();setInterval(tick,1000);
-var s1=D.createElement('sc'+'ript');s1.src=H+'cdn.jsdelivr'+'.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js';D.body.appendChild(s1);
-var s2=D.createElement('sc'+'ript');s2.src=H+'s3.'+TV+'/tv.js';s2.onload=function(){goChart('5');};D.body.appendChild(s2);
+var s=D.createElement('sc'+'ript');s.src=H+'s3.'+TV+'/tv.js';s.onload=function(){goChart('5');};D.body.appendChild(s);
 </script>
 </body>
 </html>
