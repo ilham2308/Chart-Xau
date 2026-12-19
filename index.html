@@ -77,7 +77,7 @@ function hideAll(){
 function goChart(tf){
   hideAll();document.getElementById('b'+tf).className='btn on';
   var el=document.getElementById('tv');el.style.display='block';el.innerHTML='';
-  new TradingView.widget({autosize:true,symbol:'OANDA:XAUUSD',interval:tf,timezone:'Asia/Jakarta',theme:'light',style:'1',locale:'id',toolbar_bg:'#f1f3f6',enable_publishing:false,hide_top_toolbar:false,hide_side_toolbar:false,allow_symbol_change:false,save_image:false,container_id:'tv'});
+  new TradingView.widget({autosize:true,symbol:'OANDA:XAUUSD',interval:tf,timezone:'Asia/Jakarta',theme:'light',style:'1',locale:'id',toolbar_bg:'#f1f3f6',enable_publishing:false,hide_top_toolbar:false,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,container_id:'tv'});
 }
 function addW(box,file,cfg){
   var el=document.getElementById(box);el.innerHTML='';
