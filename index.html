@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>XAU/USD Live Scalping & News</title>
+  <title>XAU/USD Live Scalping, Session & Daily News</title>
   <style>
     * {
       margin: 0;
@@ -20,7 +20,7 @@
       flex-direction: column;
     }
     .top-bar {
-      height: 46px;
+      height: 48px;
       background-color: #f8f9fd;
       border-bottom: 1px solid #e0e3eb;
       display: flex;
@@ -30,25 +30,62 @@
       flex-shrink: 0;
       gap: 4px;
     }
+    .left-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
     .pair-title {
       color: #d97706;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 12px;
+      line-height: 1.1;
       white-space: nowrap;
+    }
+    .live-clock {
+      background-color: #e2e8f0;
+      color: #0f172a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .session-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: #059669;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .session-badge.closed {
+      color: #6b7280;
+    }
+    .session-badge.hot {
+      color: #dc2626;
     }
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-shrink: 0;
     }
     .tab-btn {
       background-color: #ffffff;
       color: #131722;
       border: 1px solid #d1d4dc;
-      padding: 5px 10px;
+      padding: 5px 8px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -66,22 +103,50 @@
     .main-area {
       flex: 1;
       width: 100%;
-      height: calc(100vh - 46px);
+      height: calc(100vh - 48px);
       position: relative;
+      display: flex;
+      flex-direction: column;
     }
-    #tradingview_xau, #news_box {
+    #tradingview_xau {
       width: 100%;
       height: 100%;
     }
-    #news_box {
+    #news_wrapper {
       display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+    }
+    .date-banner {
+      background-color: #fef3c7;
+      color: #92400e;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border-bottom: 1px solid #fde68a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    #news_box {
+      flex: 1;
+      width: 100%;
+      height: calc(100% - 30px);
     }
   </style>
 </head>
 <body>
 
   <div class="top-bar">
-    <div class="pair-title">XAU/USD</div>
+    <div class="left-info">
+      <div class="title-row">
+        <span class="pair-title">XAU/USD</span>
+        <span id="top-clock" class="live-clock">--:--:--</span>
+      </div>
+      <div id="session-status" class="session-badge">Memuat sesi...</div>
+    </div>
     <div class="nav-actions">
       <button id="btn-5" class="tab-btn active" onclick="showChart('5')">M5</button>
       <button id="btn-15" class="tab-btn" onclick="showChart('15')">M15</button>
@@ -91,11 +156,69 @@
 
   <div class="main-area">
     <div id="tradingview_xau"></div>
-    <div id="news_box"></div>
+    <div id="news_wrapper">
+      <div class="date-banner">
+        <span id="today-label">Memuat tanggal...</span>
+        <span id="clock-wib">--:--:-- WIB</span>
+      </div>
+      <div id="news_box"></div>
+    </div>
   </div>
 
   <script>
     var newsLoaded = false;
+
+    function updateSessionAndClock() {
+      var now = new Date();
+      var wibString = now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' });
+      var wibDate = new Date(wibString);
+
+      var day = wibDate.getDay(); // 0 = Minggu, 6 = Sabtu
+      var hour = wibDate.getHours();
+      var min = wibDate.getMinutes();
+      var sec = wibDate.getSeconds();
+
+      var jamDetik = (hour < 10 ? '0' : '') + hour + ':' +
+                     (min < 10 ? '0' : '') + min + ':' +
+                     (sec < 10 ? '0' : '') + sec;
+
+      var topClockEl = document.getElementById('top-clock');
+      if (topClockEl) topClockEl.innerText = jamDetik;
+
+      var newsClockEl = document.getElementById('clock-wib');
+      if (newsClockEl) newsClockEl.innerText = jamDetik + ' WIB';
+
+      var badge = document.getElementById('session-status');
+      badge.className = 'session-badge';
+
+      // Cek akhir pekan (Sabtu di atas jam 04.00 WIB s/d Senin jam 05.00 WIB)
+      if ((day === 6 && hour >= 4) || day === 0 || (day === 1 && hour < 5)) {
+        badge.innerText = '⏸️ Market Tutup (Weekend)';
+        badge.classList.add('closed');
+        return;
+      }
+
+      // Pembagian sesi dalam WIB
+      if (hour >= 19 && hour < 23) {
+        badge.innerText = '🔥 London + NY (Volatil)';
+        badge.classList.add('hot');
+      } else if (hour >= 14 && hour < 19) {
+        badge.innerText = '🟢 Sesi London';
+      } else if (hour >= 23 || hour < 4) {
+        badge.innerText = '🔵 Sesi New York';
+      } else if (hour >= 6 && hour < 14) {
+        badge.innerText = '🟡 Sesi Asia (Tokyo)';
+      } else {
+        badge.innerText = '⚪ Transisi / Spread Lebar';
+        badge.classList.add('closed');
+      }
+    }
+
+    function updateTodayLabel() {
+      var opsiTanggal = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' };
+      var tglSekarang = new Date().toLocaleDateString('id-ID', opsiTanggal);
+      document.getElementById('today-label').innerText = '📅 ' + tglSekarang;
+    }
 
     function resetButtons() {
       document.getElementById('btn-5').classList.remove('active');
@@ -107,7 +230,7 @@
       resetButtons();
       document.getElementById('btn-' + tf).classList.add('active');
 
-      document.getElementById('news_box').style.display = 'none';
+      document.getElementById('news_wrapper').style.display = 'none';
       var chartEl = document.getElementById('tradingview_xau');
       chartEl.style.display = 'block';
       chartEl.innerHTML = '';
@@ -135,11 +258,13 @@
       document.getElementById('btn-news').classList.add('news-active');
 
       document.getElementById('tradingview_xau').style.display = 'none';
-      var newsEl = document.getElementById('news_box');
-      newsEl.style.display = 'block';
+      var newsEl = document.getElementById('news_wrapper');
+      newsEl.style.display = 'flex';
+      updateTodayLabel();
 
       if (!newsLoaded) {
         newsLoaded = true;
+        var newsElBox = document.getElementById('news_box');
         var container = document.createElement('div');
         container.className = 'tradingview-widget-container';
         container.style.width = '100%';
@@ -159,14 +284,17 @@
           "width": "100%",
           "height": "100%",
           "locale": "id",
-          "importanceFilter": "0,1",
-          "countryFilter": "us"
+          "importanceFilter": "-1,0,1",
+          "countryFilter": "us,eu,gb,jp,au,ca,ch,nz"
         });
 
         container.appendChild(script);
-        newsEl.appendChild(container);
+        newsElBox.appendChild(container);
       }
     }
+
+    updateSessionAndClock();
+    setInterval(updateSessionAndClock, 1000);
 
     var s = document.createElement('script');
     s.type = 'text/javascript';
