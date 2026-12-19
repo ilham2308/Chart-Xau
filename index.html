@@ -2,36 +2,30 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="viewport" content="width=770, user-scalable=yes"/>
 <title>XAU/USD Scalping</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
 html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column}
-.bar{height:46px;background:#f8f9fd;border-bottom:1px solid #e0e3eb;display:flex;align-items:center;justify-content:space-between;padding:0 6px;gap:4px}
+.bar{height:76px;background:#f8f9fd;border-bottom:2px solid #e0e3eb;display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:8px}
 .info{display:flex;flex-direction:column}
-.row{display:flex;align-items:center;gap:4px}
-.pair{color:#d97706;font-weight:800;font-size:11px}
-.clk{background:#e2e8f0;color:#0f172a;font-family:monospace;font-size:10px;font-weight:700;padding:1px 4px;border-radius:4px}
-.ses{font-size:9.5px;font-weight:700;color:#059669;margin-top:2px}
+.row{display:flex;align-items:center;gap:8px}
+.pair{color:#d97706;font-weight:800;font-size:22px}
+.clk{background:#e2e8f0;color:#0f172a;font-family:monospace;font-size:19px;font-weight:700;padding:3px 8px;border-radius:6px}
+.ses{font-size:16px;font-weight:700;color:#059669;margin-top:4px}
 .ses.off{color:#6b7280}.ses.hot{color:#dc2626}
-.nav{display:flex;gap:3px}
-.btn{background:#fff;color:#131722;border:1px solid #d1d4dc;padding:5px 6px;border-radius:5px;font-size:10.5px;font-weight:700;cursor:pointer}
+.nav{display:flex;gap:8px}
+.btn{background:#fff;color:#131722;border:2px solid #d1d4dc;padding:12px 16px;border-radius:8px;font-size:19px;font-weight:700;cursor:pointer}
 .btn.on{background:#2962ff;color:#fff;border-color:#2962ff}
 .btn.pwr{background:#059669;color:#fff;border-color:#059669}
 .btn.nws{background:#dc2626;color:#fff;border-color:#dc2626}
-.btn.drw{background:#f59e0b;color:#fff;border-color:#f59e0b}
-.main{flex:1;width:100%;height:calc(100vh - 46px);display:flex;flex-direction:column;position:relative}
+.main{flex:1;width:100%;height:calc(100vh - 76px);display:flex;flex-direction:column}
 #tv,#pw,#nw{width:100%;height:100%}
 #pw,#nw{display:none;flex-direction:column}
-#pad{position:absolute;top:0;left:0;width:100%;height:100%;z-index:20;display:none;touch-action:none}
-.draw-bar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(15,23,42,0.92);padding:6px 10px;border-radius:24px;display:none;gap:6px;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,0.25)}
-.dbtn{background:#334155;color:#fff;border:none;padding:5px 10px;border-radius:14px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
-.dbtn.act{background:#f59e0b;color:#000}
-.dbtn.del{background:#dc2626;color:#fff}
-.sub{padding:5px 8px;font-size:11px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
-.sub.p{background:#ecfdf5;color:#065f46;border-bottom:1px solid #a7f3d0}
-.sub.n{background:#fef2f2;color:#991b1b;border-bottom:1px solid #fecaca}
-.fbtn{padding:3px 7px;border-radius:4px;font-size:10px;font-weight:700;border:1px solid #d1d5db;background:#fff;color:#374151}
+.sub{padding:10px 14px;font-size:18px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.sub.p{background:#ecfdf5;color:#065f46;border-bottom:2px solid #a7f3d0}
+.sub.n{background:#fef2f2;color:#991b1b;border-bottom:2px solid #fecaca}
+.fbtn{padding:6px 14px;border-radius:6px;font-size:16px;font-weight:700;border:2px solid #d1d5db;background:#fff;color:#374151}
 .fbtn.g{background:#059669;color:#fff;border-color:#059669}
 .fbtn.r{background:#dc2626;color:#fff;border-color:#dc2626}
 .fbtn.a{background:#374151;color:#fff;border-color:#374151}
@@ -47,22 +41,12 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
   <div class="nav">
     <button id="b5" class="btn on" onclick="goChart('5')">M5</button>
     <button id="b15" class="btn" onclick="goChart('15')">M15</button>
-    <button id="bd" class="btn" onclick="toggleDraw()">✏️ Garis</button>
     <button id="bp" class="btn" onclick="goPower()">Power</button>
     <button id="bn" class="btn" onclick="goNews()">News</button>
   </div>
 </div>
 <div class="main">
   <div id="tv"></div>
-  <canvas id="pad"></canvas>
-  <div id="dbar" class="draw-bar">
-    <button id="m-hline" class="dbtn act" onclick="setMode('hline')">➖ S/R</button>
-    <button id="m-line" class="dbtn" onclick="setMode('line')">📈 Trend</button>
-    <button id="m-box" class="dbtn" onclick="setMode('box')">▭ Zona</button>
-    <button class="dbtn" onclick="undoDraw()">↩️</button>
-    <button class="dbtn del" onclick="clearDraw()">🗑️</button>
-    <button class="dbtn" onclick="toggleDraw()">✅</button>
-  </div>
   <div id="pw">
     <div class="sub p"><span>⚖️ Buyer vs Seller</span><div><button id="p5" class="fbtn g" onclick="loadP('5m')">M5</button> <button id="p15" class="fbtn" onclick="loadP('15m')">M15</button></div></div>
     <div id="pbox"></div>
@@ -73,39 +57,7 @@ html,body{width:100%;height:100%;background:#fff;overflow:hidden;display:flex;fl
   </div>
 </div>
 <script>
-var cF='',cP='',drawOn=false,mode='hline',shapes=[],cur=null;
-var pad=document.getElementById('pad'),ctx=pad.getContext('2d');
-function resizePad(){pad.width=pad.offsetWidth;pad.height=pad.offsetHeight;render();}
-window.addEventListener('resize',resizePad);
-function setMode(m){
-  mode=m;
-  ['m-hline','m-line','m-box'].forEach(function(id){document.getElementById(id).className='dbtn';});
-  document.getElementById('m-'+m).className='dbtn act';
-}
-function toggleDraw(){
-  drawOn=!drawOn;
-  document.getElementById('bd').className=drawOn?'btn drw':'btn';
-  document.getElementById('dbar').style.display=drawOn?'flex':'none';
-  pad.style.pointerEvents=drawOn?'auto':'none';
-  if(shapes.length>0||drawOn){pad.style.display='block';resizePad();}
-  else{pad.style.display='none';}
-}
-function undoDraw(){shapes.pop();render();}
-function clearDraw(){shapes=[];render();}
-function render(){
-  ctx.clearRect(0,0,pad.width,pad.height);
-  var all=cur?shapes.concat([cur]):shapes;
-  all.forEach(function(sh){
-    ctx.strokeStyle='#2962ff';ctx.lineWidth=2;ctx.fillStyle='rgba(41,98,255,0.14)';
-    if(sh.t==='hline'){ctx.beginPath();ctx.moveTo(0,sh.y2);ctx.lineTo(pad.width,sh.y2);ctx.stroke();}
-    else if(sh.t==='line'){ctx.beginPath();ctx.moveTo(sh.x1,sh.y1);ctx.lineTo(sh.x2,sh.y2);ctx.stroke();}
-    else if(sh.t==='box'){ctx.fillRect(sh.x1,sh.y1,sh.x2-sh.x1,sh.y2-sh.y1);ctx.strokeRect(sh.x1,sh.y1,sh.x2-sh.x1,sh.y2-sh.y1);}
-  });
-}
-function pos(e){var r=pad.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top};}
-pad.addEventListener('pointerdown',function(e){if(!drawOn)return;var p=pos(e);cur={t:mode,x1:p.x,y1:p.y,x2:p.x,y2:p.y};render();});
-pad.addEventListener('pointermove',function(e){if(!drawOn||!cur)return;var p=pos(e);cur.x2=p.x;cur.y2=p.y;render();});
-pad.addEventListener('pointerup',function(){if(!drawOn||!cur)return;shapes.push(cur);cur=null;render();});
+var cF='',cP='';
 function tick(){
   var d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
   var h=d.getHours(),m=d.getMinutes(),s=d.getSeconds(),w=d.getDay();
@@ -119,15 +71,13 @@ function tick(){
   else{b.innerText='⚪ Spread Lebar';b.classList.add('off');}
 }
 function hideAll(){
-  if(drawOn){drawOn=false;document.getElementById('dbar').style.display='none';}
-  ['b5','b15','bd','bp','bn'].forEach(function(i){document.getElementById(i).className='btn';});
-  ['tv','pw','nw','pad'].forEach(function(i){document.getElementById(i).style.display='none';});
+  ['b5','b15','bp','bn'].forEach(function(i){document.getElementById(i).className='btn';});
+  ['tv','pw','nw'].forEach(function(i){document.getElementById(i).style.display='none';});
 }
 function goChart(tf){
   hideAll();document.getElementById('b'+tf).className='btn on';
   var el=document.getElementById('tv');el.style.display='block';el.innerHTML='';
-  if(shapes.length>0){pad.style.display='block';pad.style.pointerEvents='none';resizePad();}
-  new TradingView.widget({autosize:true,symbol:'OANDA:XAUUSD',interval:tf,timezone:'Asia/Jakarta',theme:'light',style:'1',locale:'id',toolbar_bg:'#f1f3f6',enable_publishing:false,allow_symbol_change:false,save_image:false,container_id:'tv'});
+  new TradingView.widget({autosize:true,symbol:'OANDA:XAUUSD',interval:tf,timezone:'Asia/Jakarta',theme:'light',style:'1',locale:'id',toolbar_bg:'#f1f3f6',enable_publishing:false,hide_top_toolbar:false,hide_side_toolbar:false,allow_symbol_change:false,save_image:false,container_id:'tv'});
 }
 function addW(box,file,cfg){
   var el=document.getElementById(box);el.innerHTML='';
