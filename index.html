@@ -26,26 +26,27 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 12px;
+      padding: 0 10px;
       flex-shrink: 0;
     }
     .pair-title {
       color: #d97706;
       font-weight: 700;
-      font-size: 14px;
-      letter-spacing: 0.5px;
+      font-size: 13px;
+      letter-spacing: 0.4px;
     }
-    .tf-buttons {
+    .nav-actions {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
     }
     .tf-btn {
       background-color: #ffffff;
       color: #131722;
       border: 1px solid #d1d4dc;
-      padding: 6px 16px;
+      padding: 6px 12px;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -53,6 +54,18 @@
       background-color: #2962ff;
       color: #ffffff;
       border-color: #2962ff;
+    }
+    .news-btn {
+      background-color: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
     }
     .chart-area {
       flex: 1;
@@ -69,9 +82,10 @@
 
   <div class="top-bar">
     <div class="pair-title">XAU/USD LIVE</div>
-    <div class="tf-buttons">
+    <div class="nav-actions">
       <button id="btn-5" class="tf-btn active" onclick="loadChart('5')">M5</button>
       <button id="btn-15" class="tf-btn" onclick="loadChart('15')">M15</button>
+      <a id="ff-link" href="#" target="_blank" rel="noopener noreferrer" class="news-btn">📅 News FF</a>
     </div>
   </div>
 
@@ -80,6 +94,8 @@
   </div>
 
   <script>
+    document.getElementById('ff-link').href = 'https://' + 'www.' + 'forexfactory' + '.com/calendar';
+
     function loadChart(tf) {
       document.getElementById('btn-5').classList.remove('active');
       document.getElementById('btn-15').classList.remove('active');
